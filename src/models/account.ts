@@ -1,6 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { accountType1Schema, type AccountType1 } from "./account-type1.js";
+import { accountTypeAccountSchema, type AccountTypeAccount } from "./account-type-account.js";
 import { statusSchema, type Status } from "./status.js";
 
 /** Represents a partner billing account for a 1Password customer. */
@@ -8,7 +8,7 @@ export type Account = {
   /** The unique identifier for the customer's billing account. */
   accountUid?: string;
   /** The 1Password account type. I for individual, F for family. */
-  accountType?: AccountType1;
+  accountType?: AccountTypeAccount;
   /** The domain associated with the customer's 1Password account. */
   domain?: string;
   /** The current status of the partner billing account. */
@@ -32,7 +32,7 @@ export type Account = {
 export const accountSchema: Schema<Account> = s.object<Account>(
   {
     accountUid: s.optional(s.string()),
-    accountType: s.optional(s.lazy(() => accountType1Schema)),
+    accountType: s.optional(s.lazy(() => accountTypeAccountSchema)),
     domain: s.optional(s.string()),
     status: s.optional(s.lazy(() => statusSchema)),
     activationToken: s.optional(s.string()),

@@ -8,9 +8,9 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import { uuid } from "../core/uuid.js";
 import * as s from "../core/validation/index.js";
 import {
-  connectToken400Error1Schema,
-  type ConnectToken400Error1,
-} from "../models/connect-token400-error1.js";
+  connectToken400ErrorPostConnectTokenSchema,
+  type ConnectToken400ErrorPostConnectToken,
+} from "../models/connect-token400-error-post-connect-token.js";
 import { grantTypeSchema, type GrantType } from "../models/grant-type.js";
 import { tokenResponseSchema, type TokenResponse } from "../models/token-response.js";
 import type { Servers } from "../servers.js";
@@ -167,13 +167,15 @@ export namespace Authentication {
   };
 
   export class PostConnectTokenError extends ApiError {
-    declare readonly payload: Declared<"connectToken400Error1", ConnectToken400Error1> | Undeclared;
+    declare readonly payload:
+      | Declared<"connectToken400ErrorPostConnectToken", ConnectToken400ErrorPostConnectToken>
+      | Undeclared;
 
     static readonly errors: ErrorDecoders<PostConnectTokenError> = [
       {
         on: 400,
-        kind: "connectToken400Error1",
-        decode: { kind: "json", schema: connectToken400Error1Schema },
+        kind: "connectToken400ErrorPostConnectToken",
+        decode: { kind: "json", schema: connectToken400ErrorPostConnectTokenSchema },
       },
     ];
   }

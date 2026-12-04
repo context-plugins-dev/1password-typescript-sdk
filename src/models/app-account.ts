@@ -1,6 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
-import { status1Schema, type Status1 } from "./status1.js";
+import { statusAppAccountSchema, type StatusAppAccount } from "./status-app-account.js";
 
 /** An account (user) on an application */
 export type AppAccount = {
@@ -11,7 +11,7 @@ export type AppAccount = {
   /** The account's email address */
   email?: string;
   /** The account's status on the application */
-  status?: Status1;
+  status?: StatusAppAccount;
   /** The timestamp of the account's last login */
   lastLoginDtm?: Date;
   /** Whether the account has been deleted */
@@ -24,7 +24,7 @@ export const appAccountSchema: Schema<AppAccount> = s.object<AppAccount>({
   id: s.optional(s.string()),
   name: s.optional(s.string()),
   email: s.optional(s.string()),
-  status: s.optional(s.lazy(() => status1Schema)),
+  status: s.optional(s.lazy(() => statusAppAccountSchema)),
   lastLoginDtm: s.optional(s.dateTime()),
   deleted: s.optional(s.boolean()),
   lastModifiedDtm: s.optional(s.dateTime()),

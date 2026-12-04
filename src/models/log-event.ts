@@ -24,7 +24,7 @@ export type LogEvent = {
    * Detailed information about the event. The shape varies by event type, e.g. field-value changes
    * or counts of objects updated by an integration.
    */
-  details?: Record<string, unknown>;
+  details?: unknown;
 };
 
 export const logEventSchema: Schema<LogEvent> = s.object<LogEvent>({
@@ -34,5 +34,5 @@ export const logEventSchema: Schema<LogEvent> = s.object<LogEvent>({
   actor: s.optional(s.lazy(() => logEventActorSchema)),
   client: s.optional(s.lazy(() => logEventClientSchema)),
   target: s.optional(s.array(s.lazy(() => logEventTargetSchema))),
-  details: s.optional(s.record(s.string(), s.unknown())),
+  details: s.optional(s.unknown()),
 });

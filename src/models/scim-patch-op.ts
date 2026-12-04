@@ -6,11 +6,11 @@ export type ScimPatchOp = {
   /** The patch operation. */
   op?: OpSaaSManagerScimApi | null;
   path?: string | null;
-  value?: Record<string, unknown>;
+  value?: unknown;
 };
 
 export const scimPatchOpSchema: Schema<ScimPatchOp> = s.object<ScimPatchOp>({
   op: s.optionalNullable(s.lazy(() => opSaaSManagerScimApiSchema)),
   path: s.optionalNullable(s.string()),
-  value: s.optional(s.record(s.string(), s.unknown())),
+  value: s.optional(s.unknown()),
 });

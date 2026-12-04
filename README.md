@@ -26,10 +26,9 @@ npm install <path-to-sdk>
 Create one client and reuse it. Configure its behaviour through [ClientOptions](src/client-options.ts).
 
 ```ts
-import { Password1Client, PkceMethod, ServerEnvironment } from "1password";
+import { Password1Client, PkceMethod } from "1password";
 
 const client = new Password1Client({
-  serverEnvironment: ServerEnvironment.Production,
   bearerAuth: "YOUR_BEARER_TOKEN",
   bearerAuth1PasswordConnectServerActivityApi: "YOUR_BEARER_TOKEN",
   oauth2AuthorizationCode: {
@@ -43,7 +42,7 @@ const client = new Password1Client({
 });
 ```
 
-Nothing in `ClientOptions` is required — `new Password1Client()` compiles — and each option left out falls back to its default. `serverEnvironment` is spelled out above so the environment a call reaches is visible where the client is built rather than inherited silently.
+Nothing in `ClientOptions` is required — `new Password1Client()` compiles — and each option left out falls back to its default. This API declares one environment, so there is no environment to select and no host to state at the construction site.
 
 ### From CommonJS
 
@@ -53,7 +52,6 @@ The package ships both dialects from a single entry, so `require` works with ful
 import sdk = require("1password");
 
 const client = new sdk.Password1Client({
-  serverEnvironment: sdk.ServerEnvironment.Production,
   bearerAuth: "YOUR_BEARER_TOKEN",
   bearerAuth1PasswordConnectServerActivityApi: "YOUR_BEARER_TOKEN",
   oauth2AuthorizationCode: {

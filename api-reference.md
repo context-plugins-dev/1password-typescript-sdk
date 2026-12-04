@@ -958,7 +958,7 @@ least one field must be supplied.
 try {
   const response = await client.applications.patchApiAppsV1ById({
     id: "some example string",
-    body: { instanceName: "EMEA Sales", status: Status3.Accepted },
+    body: { instanceName: "EMEA Sales", status: StatusAppPatch.Accepted },
   });
   // TODO: Handle 'response' of type App
 } catch (err) {
@@ -978,7 +978,7 @@ try {
 const result = await client.applications
   .patchApiAppsV1ById({
     id: "some example string",
-    body: { instanceName: "EMEA Sales", status: Status3.Accepted },
+    body: { instanceName: "EMEA Sales", status: StatusAppPatch.Accepted },
   })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
@@ -1059,7 +1059,7 @@ vendor is created. Returns 409 if the application already exists.
 ```ts
 try {
   const response = await client.applications.postApiAppsV1({
-    body: { globalAppName: "Zoom", instanceName: "Sales", status: Status2.Managed },
+    body: { globalAppName: "Zoom", instanceName: "Sales", status: StatusAppPost.Managed },
   });
   // TODO: Handle 'response' of type App
 } catch (err) {
@@ -1077,7 +1077,7 @@ try {
 
 ```ts
 const result = await client.applications
-  .postApiAppsV1({ body: { globalAppName: "Zoom", instanceName: "Sales", status: Status2.Managed } })
+  .postApiAppsV1({ body: { globalAppName: "Zoom", instanceName: "Sales", status: StatusAppPost.Managed } })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {

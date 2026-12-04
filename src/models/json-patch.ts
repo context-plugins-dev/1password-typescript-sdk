@@ -8,7 +8,7 @@ export type JsonPatch = {
   /** A JSON Pointer to the target location in the item. */
   path: string;
   /** The value to use in the operation. Required for add and replace. */
-  value?: Record<string, unknown>;
+  value?: unknown;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -17,7 +17,7 @@ export const jsonPatchSchema: Schema<JsonPatch> = s.object<JsonPatch>(
   {
     op: opSchema,
     path: s.string(),
-    value: s.optional(s.record(s.string(), s.unknown())),
+    value: s.optional(s.unknown()),
   },
   { additionalProperties: s.json() },
 );

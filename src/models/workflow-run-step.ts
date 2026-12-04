@@ -1,9 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
-import {
-  status1SaaSManagerWorkflowsApiSchema,
-  type Status1SaaSManagerWorkflowsApi,
-} from "./status1-saa-smanager-workflows-api.js";
+import { statusWorkflowRunStepSchema, type StatusWorkflowRunStep } from "./status-workflow-run-step.js";
 import { stepCompletedResultSchema, type StepCompletedResult } from "./step-completed-result.js";
 import { stepFailedResultSchema, type StepFailedResult } from "./step-failed-result.js";
 import { stepWaitingResultSchema, type StepWaitingResult } from "./step-waiting-result.js";
@@ -16,7 +13,7 @@ export type WorkflowRunStep = {
   /** The step's name. */
   name?: string;
   /** The step's status. */
-  status?: Status1SaaSManagerWorkflowsApi;
+  status?: StatusWorkflowRunStep;
   /** Present when the step has completed; details of the result. */
   completed?: StepCompletedResult;
   /** Present when the step is waiting; details of what it is waiting for. */
@@ -29,7 +26,7 @@ export const workflowRunStepSchema: Schema<WorkflowRunStep> = s.object<WorkflowR
   id: s.optional(s.string()),
   type: s.optional(s.string()),
   name: s.optional(s.string()),
-  status: s.optional(s.lazy(() => status1SaaSManagerWorkflowsApiSchema)),
+  status: s.optional(s.lazy(() => statusWorkflowRunStepSchema)),
   completed: s.optional(s.lazy(() => stepCompletedResultSchema)),
   waiting: s.optional(s.lazy(() => stepWaitingResultSchema)),
   failed: s.optional(s.lazy(() => stepFailedResultSchema)),

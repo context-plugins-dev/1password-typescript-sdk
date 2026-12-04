@@ -38,7 +38,7 @@ Accessor: `client.authentication` · Source: `src/resources/authentication.ts` �
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `TokenResponse`
 - **Error**: `Password1Error` with `kind: "api"`, an instance of `Authentication.PostConnectTokenError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"connectToken400Error1"` [400] `ConnectToken400Error1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"connectToken400ErrorPostConnectToken"` [400] `ConnectToken400ErrorPostConnectToken` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Authentication.PostConnectTokenRequest` (5):
 
@@ -54,5 +54,5 @@ Accessor: `client.authentication` · Source: `src/resources/authentication.ts` �
 | --- | --- | --- |
 | `GrantType` | `grantTypeSchema` | `src/models/grant-type.ts` |
 | `TokenResponse` | `tokenResponseSchema` | `src/models/token-response.ts` |
-| `ConnectToken400Error1` | `connectToken400Error1Schema` | `src/models/connect-token400-error1.ts` |
+| `ConnectToken400ErrorPostConnectToken` | `connectToken400ErrorPostConnectTokenSchema` | `src/models/connect-token400-error-post-connect-token.ts` |
 

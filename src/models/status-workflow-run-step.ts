@@ -2,7 +2,7 @@ import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
 /** The step's status. */
-export const Status1SaaSManagerWorkflowsApi = {
+export const StatusWorkflowRunStep = {
   NotStarted: "NotStarted",
   InProgress: "InProgress",
   Waiting: "Waiting",
@@ -11,9 +11,9 @@ export const Status1SaaSManagerWorkflowsApi = {
   Skipped: "Skipped",
   SkippedWithError: "SkippedWithError",
 } as const;
-export type Status1SaaSManagerWorkflowsApi =
-  | (typeof Status1SaaSManagerWorkflowsApi)[keyof typeof Status1SaaSManagerWorkflowsApi]
+export type StatusWorkflowRunStep =
+  | (typeof StatusWorkflowRunStep)[keyof typeof StatusWorkflowRunStep]
   | (string & {});
 
-export const status1SaaSManagerWorkflowsApiSchema: EnumSchema<Status1SaaSManagerWorkflowsApi> =
-  s.enumOf<Status1SaaSManagerWorkflowsApi>(Status1SaaSManagerWorkflowsApi);
+export const statusWorkflowRunStepSchema: EnumSchema<StatusWorkflowRunStep> =
+  s.enumOf<StatusWorkflowRunStep>(StatusWorkflowRunStep);

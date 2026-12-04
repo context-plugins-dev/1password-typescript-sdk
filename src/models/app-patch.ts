@@ -3,7 +3,7 @@ import type { Schema } from "../core/validation/schema.js";
 import { compactVendorSchema, type CompactVendor } from "./compact-vendor.js";
 import { licenseSchema, type License } from "./license.js";
 import { roleSchema, type Role } from "./role.js";
-import { status3Schema, type Status3 } from "./status3.js";
+import { statusAppPatchSchema, type StatusAppPatch } from "./status-app-patch.js";
 import { userInfoSchema, type UserInfo } from "./user-info.js";
 
 /**
@@ -20,7 +20,7 @@ export type AppPatch = {
   /**
    * The application's status, e.g. New, InReview, Managed, Accepted, Ignored, PlanToClose, Closed
    */
-  status?: Status3 | null;
+  status?: StatusAppPatch | null;
   /** Replace the application's owner roles. Members are matched by ID, email or name. */
   roles?: Role[] | null;
   /** Optional OAuth access risk level: Low, Medium or High */
@@ -45,7 +45,7 @@ export const appPatchSchema: Schema<AppPatch> = s.object<AppPatch>({
   id: s.optionalNullable(s.string()),
   name: s.optionalNullable(s.string()),
   instanceName: s.optionalNullable(s.string()),
-  status: s.optionalNullable(s.lazy(() => status3Schema)),
+  status: s.optionalNullable(s.lazy(() => statusAppPatchSchema)),
   roles: s.optionalNullable(s.array(s.lazy(() => roleSchema))),
   riskLevel: s.optionalNullable(s.string()),
   vendor: s.optional(s.lazy(() => compactVendorSchema)),

@@ -26,10 +26,9 @@ All `Source` paths on this map and its sub-pages are relative to the **SDK root*
 ## Getting a client
 
 ```ts
-import { Password1Client, PkceMethod, ServerEnvironment } from "1password";
+import { Password1Client, PkceMethod } from "1password";
 
 const client = new Password1Client({
-  serverEnvironment: ServerEnvironment.Production,
   bearerAuth: "YOUR_BEARER_TOKEN",
   bearerAuth1PasswordConnectServerActivityApi: "YOUR_BEARER_TOKEN",
   oauth2AuthorizationCode: {
@@ -49,8 +48,7 @@ All `ClientOptions` fields (source: `src/client-options.ts`; every field is `rea
 
 | Field | Type | Default |
 | --- | --- | --- |
-| `serverEnvironment` | `typeof ServerEnvironment.<member>`, one per union arm | `ServerEnvironment.Production` |
-| `serverOptions` | the selected environment's server overrides | `{}` — each resolver merges its own per-environment defaults in |
+| `serverOptions` | the server's base-URL and template-variable overrides | `{}` — the resolver merges the declared defaults in |
 | `retry` | `RetryOptions` | the `RetryOptions` defaults below |
 | `logging` | `LoggingOptions` | off — the `LoggingOptions` defaults below |
 | `hooks` | `HookOptions` | none — the `HookOptions` types below |
@@ -185,7 +183,7 @@ Core types (public members with their declared types; all are `readonly`):
 | `"auth"` | a credential the operation requires is **not configured**, so nothing was sent, or could not be **obtained**, per the paragraph below | — |
 | `"pagination"` | a next link the API sent resolved to another origin, or was not a URL, so the walk stopped there. Raised inside a paged loop, after the page that carried the link; `uri` names the link, or the page that carried it when the link is not a URL | — |
 
-**Four throwables sit outside the family**, so `instanceof Password1Error` is `false` on each and a `catch` that tests it has to rethrow what is left. `ConfigurationError` comes out of the **`Password1Client` constructor**, synchronously and before any `ApiPromise` exists: no reachable `fetch`, a `clientBasicAuth.username` containing a colon (invalid per RFC 7617 §2, because the first colon separates user-id from password), an unknown `ClientOptions.serverEnvironment`, or a `ClientOptions.retry` or `ClientOptions.logging` whose reads throw. One call can reject with it too: a `RequestOptions.retry` or `RequestOptions.logging` whose reads throw. Either way the failed read is on `cause`. `SchemaError` is what a codec throws when called directly — `apiRequestModelSchema.decode(json)` — so it names no call; through an operation the same failure arrives one level down, on `DecodeError.cause` or `EncodeError.cause`, and a `serverOptions` override whose value is not a string raises it from the constructor too. Bugs stay outside the family and reach you raw — an unparseable `baseUrl` is a `TypeError`. And a caller abort arrives as the signal's own `reason`, unwrapped. The first two are exported from the package root; the other two are not ours to export.
+**Four throwables sit outside the family**, so `instanceof Password1Error` is `false` on each and a `catch` that tests it has to rethrow what is left. `ConfigurationError` comes out of the **`Password1Client` constructor**, synchronously and before any `ApiPromise` exists: no reachable `fetch`, a `clientBasicAuth.username` containing a colon (invalid per RFC 7617 §2, because the first colon separates user-id from password), or a `ClientOptions.retry` or `ClientOptions.logging` whose reads throw. One call can reject with it too: a `RequestOptions.retry` or `RequestOptions.logging` whose reads throw. Either way the failed read is on `cause`. `SchemaError` is what a codec throws when called directly — `apiRequestModelSchema.decode(json)` — so it names no call; through an operation the same failure arrives one level down, on `DecodeError.cause` or `EncodeError.cause`, and a `serverOptions` override whose value is not a string raises it from the constructor too. Bugs stay outside the family and reach you raw — an unparseable `baseUrl` is a `TypeError`. And a caller abort arrives as the signal's own `reason`, unwrapped. The first two are exported from the package root; the other two are not ours to export.
 
 **`AuthError` is about having and obtaining a credential, never about being refused one.** It is raised before anything is sent when a credential the operation requires is not configured, and its message names what to set: every missing member of a requirement that needs several, every alternative of one that accepts any of several. It is also raised when a credential could not be obtained — a refused token endpoint, a credential function that returns nothing, every configured branch of an alternatives requirement failing, PKCE disabled with no client secret, or your own `promptForAuthorizationCode` rejecting. A 401 *from the API* is an `ApiError` like any other status. A 401 does have one auth consequence, on an operation authenticated through an OAuth2 grant: the SDK drops the token that request carried and sends the call once more with a fresh one, and a second 401 is the answer. An alternatives requirement **falls through**: a configured scheme that throws is not the end of it, the next configured one is tried, and only when all of them have failed does it throw. When exactly one was configured, its failure surfaces as it would from that scheme alone — a refused token endpoint is still an `AuthError` with the endpoint's `ApiError` on `cause`, never the bare `ApiError`. Otherwise it is an `AuthError` whose `cause` is an `AggregateError` holding what each branch threw, in the order tried. Cancellation is the exception: an abort or a timeout escapes immediately rather than being collected.
 
@@ -399,29 +397,19 @@ The authorization-code grant can refresh, so its acquisition is a ladder: live c
 | `AuthorizationCodePrompt` | `src/core/auth/credentials.ts` |
 | `PkceMethod` | `src/core/auth/credentials.ts` |
 
-**Environments.** `ClientOptions.serverEnvironment` selects one for the whole client (source: `src/servers.ts`). `ServerEnvironment` is a `const` object with a derived union type, not a TypeScript `enum` — and unlike the model enums it is **closed**, so only the values below are assignable.
+**serverOptions.** 5 logical servers; each operation is bound to one at generation time, and a block carries a **Server** bullet only when its group is not `default`. Override `serverOptions.default`, `serverOptions.default1PasswordConnectServerActivityApi`, `serverOptions.defaultSaaSManagerApplicationsApi`, `serverOptions.secondary` and `serverOptions.default1PasswordEventsAuditEventsApi`.
 
-| `ServerEnvironment` member | Value |
-| --- | --- |
-| `ServerEnvironment.Production` *(default)* | `production` |
-| `ServerEnvironment.Environment2` | `environment2` |
+**Base URLs and overrides.** One row per group, and every cell is overridden at `serverOptions.<group>.<name>`, where `<name>` is `baseUrl` for the whole template or the variable name for one substitution. An override merges with the built-in defaults **key by key**.
 
-**serverOptions.** 4 logical servers; each operation is bound to one at generation time, and a block carries a **Server** bullet only when its group is not `default`. Override `serverOptions.default`, `serverOptions.default1PasswordConnectServerActivityApi`, `serverOptions.defaultSaaSManagerApplicationsApi` and `serverOptions.default1PasswordEventsAuditEventsApi`.
+| Group | Base URL template | Template variables (default) |
+| --- | --- | --- |
+| `default` | `https://billing.b5test.eu/api/v1` | — |
+| `default1PasswordConnectServerActivityApi` | `http://localhost:8080` | — |
+| `defaultSaaSManagerApplicationsApi` | `https://app.trelica.com` | — |
+| `secondary` | `https://eu.trelica.com` | — |
+| `default1PasswordEventsAuditEventsApi` | `https://events.1password.com` | — |
 
-**Base URLs and overrides.** One row per group-and-environment pair, and every cell is overridden at `serverOptions.<group>.<name>`, where `<name>` is `baseUrl` for the whole template or the variable name for one substitution. Which environment a cell belongs to is selected by `serverEnvironment`, not written into the path — the options type only admits the keys legal under the environment named there. An override merges with the built-in defaults **per pair, key by key**.
-
-| Group | Environment | Base URL template | Template variables (default) |
-| --- | --- | --- | --- |
-| `default` | `production` | `https://billing.b5test.eu/api/v1` | — |
-| `default` | `environment2` | `https://billing.b5test.eu/api/v1` | — |
-| `default1PasswordConnectServerActivityApi` | `production` | `http://localhost:8080` | — |
-| `default1PasswordConnectServerActivityApi` | `environment2` | `http://localhost:8080` | — |
-| `defaultSaaSManagerApplicationsApi` | `production` | `https://app.trelica.com` | — |
-| `defaultSaaSManagerApplicationsApi` | `environment2` | `https://eu.trelica.com` | — |
-| `default1PasswordEventsAuditEventsApi` | `production` | `https://events.1password.com` | — |
-| `default1PasswordEventsAuditEventsApi` | `environment2` | `https://events.1password.com` | — |
-
-A `baseUrl` override replaces the template verbatim; variable values are percent-encoded into it. Server variables are filled in once, as the client is built; only the path parameters are expanded per request. An environment value the SDK does not know throws `ConfigurationError`, and it is the **constructor** that throws it: every server group is resolved once, by `buildServers`, as the client is built, and an accessor afterwards only attaches the operation's sub-path. No operation method throws synchronously.
+A `baseUrl` override replaces the template verbatim; variable values are percent-encoded into it. Server variables are filled in once, as the client is built; only the path parameters are expanded per request.
 
 Retries are configurable via `ClientOptions.retry` (`RetryOptions`, source `src/core/retry.ts`) — the field table is under Getting a client.
 

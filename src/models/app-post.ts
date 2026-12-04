@@ -1,7 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import { roleSchema, type Role } from "./role.js";
-import { status2Schema, type Status2 } from "./status2.js";
+import { statusAppPostSchema, type StatusAppPost } from "./status-app-post.js";
 
 /** The details used to create an application */
 export type AppPost = {
@@ -25,7 +25,7 @@ export type AppPost = {
   /** The instance name, used to distinguish multiple instances of the same application */
   instanceName?: string | null;
   /** The application's status. Defaults to New. */
-  status?: Status2 | null;
+  status?: StatusAppPost | null;
   /** The application's owner roles and their members. Members are matched by ID, email or name. */
   roles?: Role[] | null;
   /** Custom field values, keyed by the field's lookup key */
@@ -38,7 +38,7 @@ export const appPostSchema: Schema<AppPost> = s.object<AppPost>({
   vendorId: s.optionalNullable(s.string()),
   vendorName: s.optionalNullable(s.string()),
   instanceName: s.optionalNullable(s.string()),
-  status: s.optionalNullable(s.lazy(() => status2Schema)),
+  status: s.optionalNullable(s.lazy(() => statusAppPostSchema)),
   roles: s.optionalNullable(s.array(s.lazy(() => roleSchema))),
   customFields: s.optionalNullable(s.record(s.string(), s.unknown())),
 });
